@@ -29,7 +29,7 @@ create policy orders_policy on orders
 
 Use security definer functions for complex checks:
 
-`SECURITY DEFINER` functions run with the creator's privileges and bypass RLS on any tables they touch — which is what makes them useful for internal lookups, but also what makes them dangerous if misused. Always include an explicit `auth.uid()` check inside the function body, keep them in a non-exposed schema, and revoke `EXECUTE` from any role that shouldn't call them directly.
+`SECURITY DEFINER` functions run with the function owner's privileges. That owner can bypass RLS on tables where it has that privilege. Keep the helper in a non-exposed schema and check the caller's identity with `auth.uid()`. Grant `EXECUTE` to each role that evaluates the policy and revoke it from other application roles.
 
 ```sql
 -- Create helper function in a private schema
@@ -40,18 +40,20 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.team_members
-    -- always check the calling user's identity inside the function
-    where team_id = $1 and user_id = (select auth.uid())
+    select 1 from public.team_members as membership
+    where membership.team_id = $1
+      and membership.user_id = (select auth.uid())
   );
 $$;
 
--- Revoke direct execution from public roles
+-- The policy caller needs EXECUTE even though the function runs as its owner.
 revoke execute on function private.is_team_member(bigint) from PUBLIC, anon, authenticated, service_role;
+grant execute on function private.is_team_member(bigint) to authenticated;
 
--- Use in policy (indexed lookup, not per-row check)
+-- team_id comes from each candidate row. Index team_members (team_id, user_id).
 create policy team_orders_policy on orders
-  using ((select private.is_team_member(team_id)));
+  to authenticated
+  using (private.is_team_member(team_id));
 ```
 
 Always add indexes on columns used in RLS policies:

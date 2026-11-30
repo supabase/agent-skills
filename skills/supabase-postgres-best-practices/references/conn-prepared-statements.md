@@ -20,27 +20,10 @@ execute get_user(123);
 -- ERROR: prepared statement "get_user" does not exist
 ```
 
-**Correct (use unnamed statements or session mode):**
+**Correct (Supabase shared pooler in transaction mode):**
 
-```sql
--- Option 1: Use unnamed prepared statements (most ORMs do this automatically)
--- The query is prepared and executed in a single protocol message
+Use parameterized queries and disable prepared statements in the driver. For example, set `prepare: false` in Postgres.js or `statement_cache_size=0` in asyncpg.
 
--- Option 2: Deallocate after use in transaction mode
-prepare get_user as select * from users where id = $1;
-execute get_user(123);
-deallocate get_user;
+For named prepared statements, use a direct connection or the shared pooler in session mode. SQL `PREPARE` and `EXECUTE` require the same database session. `DEALLOCATE` after execution does not keep the same connection across separate transactions.
 
--- Option 3: Use session mode pooling (port 5432 vs 6543)
--- Connection is held for entire session, prepared statements persist
-```
-
-Check your driver settings:
-
-```sql
--- Many drivers use prepared statements by default
--- Node.js pg: { prepare: false } to disable
--- JDBC: prepareThreshold=0 to disable
-```
-
-Reference: [Prepared Statements with Pooling](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pool-modes)
+Reference: [Prepared Statements with Pooling](https://supabase.com/docs/guides/database/connecting-to-postgres#transaction-mode-limitations)
