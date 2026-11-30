@@ -134,16 +134,14 @@ Use this when `supabase/schemas/` exists or `config.toml` sets `schema_paths`. E
 
 Use this when the project does not use declarative schemas.
 
-**To make schema changes, use `execute_sql` (MCP) or `supabase db query` (CLI).** These run SQL directly on the database without creating migration history entries, so you can iterate freely and generate a clean migration when ready.
+**Iterate on a disposable local database.** Use `supabase db query --local --file <path-to-sql>` and confirm the target is local. Use the same workdir and local stack when generating the migration.
 
-Do NOT use `apply_migration` to change a local database schema — it writes a migration history entry on every call, which means you can't iterate, and `supabase db diff` / `supabase db pull` will produce empty or conflicting diffs. If you use it, you'll be stuck with whatever SQL you passed on the first try.
+Hosted Supabase MCP `execute_sql` runs on its configured project. A local diff cannot capture changes made there. Follow the repository's approved migration and deployment workflow for hosted changes.
 
-**When ready to commit** your changes to a migration file:
-
-1. **Run advisors** → `supabase db advisors` (CLI v2.81.3+) or MCP `get_advisors`. Fix any issues.
+1. **Run local advisors** with `supabase db advisors --local` (CLI v2.81.3+).
 2. **Review the Security Checklist above** if your changes involve views, functions, triggers, or storage.
-3. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
-4. **Verify** → `supabase migration list --local`
+3. **Generate and review the migration** with `supabase db diff --local -f <descriptive-name>`.
+4. **Verify** by replaying the migration on a fresh disposable local stack and running the relevant tests.
 
 ## Debugging
 
