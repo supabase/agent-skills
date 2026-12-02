@@ -12,6 +12,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
     steps:
       - name: Generate GitHub App token (this repo)
         id: generate-token
@@ -71,3 +74,15 @@ jobs:
             --repo supabase-community/supabase-plugin \
             --field release_tag=${{ steps.release.outputs.tag_name }}
 
+  # Swarmia counts a successful run of this job as a production deployment.
+  # It runs only when a new version was released and the publish steps above succeeded.
+  published:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    environment: production
+    steps:
+      - env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: echo "Published $TAG"
