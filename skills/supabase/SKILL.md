@@ -90,7 +90,7 @@ supabase <group> <command> --help  # Flags for a specific command
 - `supabase db query` requires **CLI v2.79.0+** → use MCP `execute_sql` or `psql` as fallback
 - `supabase db advisors` requires **CLI v2.81.3+** → use MCP `get_advisors` as fallback
 - The browser flow of `supabase login` creates a classic token with full account access. In CI, set `SUPABASE_ACCESS_TOKEN` to a scoped personal access token instead. It takes precedence over any saved login. Commands that connect with the database password (`--password` or `SUPABASE_DB_PASSWORD`, for example `supabase db push`) aren't limited by the token's permissions.
-- In imperative migration projects, create new hand-authored migration files with `supabase migration new <name>` first. Never invent a migration filename or rely on memory for the expected format. Declarative schema projects generate migrations from `supabase/schemas/`; see "Making and Committing Schema Changes" below.
+- In imperative migration projects that use the CLI's default naming, create new hand-authored files with `supabase migration new <name>`. Check the repository's naming and schema workflow below before generating a migration.
 
 **Version check and upgrade:** Run `supabase --version` to check. For CLI changelogs and version-specific features, consult the [CLI documentation](https://supabase.com/docs/reference/cli/introduction) or [GitHub releases](https://github.com/supabase/cli/releases).
 
@@ -124,7 +124,9 @@ Before implementing any Supabase feature, find the relevant documentation. Use t
 
 ## Making and Committing Schema Changes
 
-First decide which schema workflow the project uses.
+Before creating or generating a migration, read the repository instructions and inspect the existing files in the migration directory. If the project uses a different convention, such as zero-padded sequential versions, use its migration tooling or rename only the new, unapplied file to match before recording it in migration history. Check that the version is unique and sorts where intended relative to neighboring files. For projects managed by the Supabase CLI, confirm that `supabase migration list` recognizes the new version and agrees with the existing migration history.
+
+Then decide which schema workflow the project uses.
 
 ### Option A: Declarative schemas
 
