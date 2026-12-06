@@ -18,6 +18,12 @@ First, fetch `https://supabase.com/changelog.md` (a lightweight summary index â€
 **2. Verify your work.**
 After implementing any fix, run a test query to confirm the change works. A fix without verification is incomplete.
 
+When customizing an auth email link, for example a `{{ .TokenHash }}` link to an app-owned `/auth/confirm` route, verify the whole chain before changing code or the template again:
+
+1. The exact callback URL, or a narrowly scoped wildcard, is in [Authentication > URL Configuration > Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls.md). A `redirectTo` / `emailRedirectTo` that is not allow-listed falls back to the Site URL, so the email can look unchanged.
+2. The client passes the intended `emailRedirectTo`, and the template builds the link from the intended variable (`{{ .RedirectTo }}` or `{{ .SiteURL }}`). See [Email Templates](https://supabase.com/docs/guides/auth/auth-email-templates.md).
+3. Send a new email and inspect the generated link. Emails already sent do not change. If `redirect_to` in the link is the Site URL, fix the allow list first.
+
 **3. Recover from errors, don't loop.**
 If an approach fails after 2-3 attempts, stop and reconsider. Try a different method, check documentation, inspect the error more carefully, and review relevant logs when available. Supabase issues are not always solved by retrying the same command, and the answer is not always in the logs, but logs are often worth checking before proceeding.
 
