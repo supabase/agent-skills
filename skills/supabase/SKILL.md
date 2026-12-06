@@ -21,6 +21,12 @@ After implementing any fix, run a test query to confirm the change works. A fix 
 **3. Recover from errors, don't loop.**
 If an approach fails after 2-3 attempts, stop and reconsider. Try a different method, check documentation, inspect the error more carefully, and review relevant logs when available. Supabase issues are not always solved by retrying the same command, and the answer is not always in the logs, but logs are often worth checking before proceeding.
 
+**Verify hosted Auth email delivery.** For invites and password recovery, check the Auth response and the target project's Auth logs for the matching attempt. An application can return a generic success message to protect account privacy. Use SMTP provider events, when available, to confirm acceptance or diagnose rejection. For an end-to-end test, confirm receipt in a controlled inbox before reporting delivery.
+
+- On HTTP `429` with `over_email_send_rate_limit`, check the [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits.md) for the applicable project quota or per-user cooldown. Wait for the limit to clear before retrying. Check SMTP provider limits separately.
+- The [built-in SMTP service](https://supabase.com/docs/guides/auth/auth-smtp.md) restricts recipients and is rate-limited. Use configured custom SMTP for hosted tests that need delivery to external recipients.
+- Invite and recovery links are [single-use](https://supabase.com/docs/guides/deployment/going-into-prod#email-link-validity). Use a fresh link for each attempt that consumes it.
+
 **4. Exposing tables to the Data API:** Depending on the user's [Data API settings](https://supabase.com/dashboard/project/<ref>/integrations/data_api/settings), newly created tables may not be automatically exposed via the Data (REST) API. If this is the case, `anon` and `authenticated` roles will need to be explicitly granted access.
 
 > Note that this is separate from RLS, which controls which _rows_ are visible once a table is accessible, not whether the table is accessible at all.
