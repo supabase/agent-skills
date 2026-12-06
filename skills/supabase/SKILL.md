@@ -114,6 +114,21 @@ For setup instructions, server URL, and configuration, see the [MCP setup guide]
 4. **Check scoped token permissions:**
    If a tool fails with "You do not have permission to perform this action" while using a scoped personal access token, the token lacks that tool's permission or the project is outside the token's scope. Check the tool's required permission in the [personal access tokens guide](https://supabase.com/docs/guides/platform/personal-access-tokens.md#mcp-tools).
 
+## JSONB values in JavaScript
+
+A `jsonb` column can hold an object, array, or scalar, including a string. Postgres.js decodes JSONB by default, and supabase-js decodes the Data API's JSON response. A stored JSON string still comes back as a string. A text projection such as `payload ->> 'state'` or application-side serialization can also produce a string.
+
+When a nested write fails with `Cannot create property ... on string`, check the value before changing the schema. If the field is expected to contain an object, parse a legacy string once and validate the shape before mutating it:
+
+```js
+const state = typeof value === 'string' ? JSON.parse(value) : value
+if (state === null || typeof state !== 'object' || Array.isArray(state)) {
+  throw new TypeError('Expected a JSON object')
+}
+```
+
+Handle invalid JSON as a data error. Write the object with `sql.json(state)` in Postgres.js or pass it as the column value in a supabase-js write. Read the row back and verify the SQL type with `pg_typeof(payload)`, the stored shape with [`jsonb_typeof(payload)`](https://www.postgresql.org/docs/current/functions-json.html), and the decoded shape in the client.
+
 ## Supabase Documentation
 
 Before implementing any Supabase feature, find the relevant documentation. Use these methods in priority order:
