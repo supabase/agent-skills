@@ -94,6 +94,10 @@ supabase <group> <command> --help  # Flags for a specific command
 
 **Version check and upgrade:** Run `supabase --version` to check. For CLI changelogs and version-specific features, consult the [CLI documentation](https://supabase.com/docs/reference/cli/introduction) or [GitHub releases](https://github.com/supabase/cli/releases).
 
+## Edge Functions
+
+**Edge Functions are API endpoints, not page hosts.** On `<ref>.supabase.co`, `GET` responses with a `text/html` content type are rewritten to `text/plain`, so the browser shows markup instead of rendering a page. The [Edge Function limits](https://supabase.com/docs/guides/functions/limits.md) allow HTML only on a custom domain, and the [custom domains guide](https://supabase.com/docs/guides/platform/custom-domains.md) says those aren't intended for hosting frontend apps either. When a task calls for a user-facing page, serve it from the app's web host and call the Edge Function as a JSON API that keeps secrets and privileged logic on the server.
+
 ## Supabase MCP Server
 
 For setup instructions, server URL, and configuration, see the [MCP setup guide](https://supabase.com/docs/guides/getting-started/mcp).
