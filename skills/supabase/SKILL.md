@@ -114,6 +114,9 @@ For setup instructions, server URL, and configuration, see the [MCP setup guide]
 4. **Check scoped token permissions:**
    If a tool fails with "You do not have permission to perform this action" while using a scoped personal access token, the token lacks that tool's permission or the project is outside the token's scope. Check the tool's required permission in the [personal access tokens guide](https://supabase.com/docs/guides/platform/personal-access-tokens.md#mcp-tools).
 
+5. **Confirm the project ref before reading application data:**
+   A working connection does not prove the connector points at the right project. Before reading Auth users or other application data, get the app's project ref from trusted configuration, such as the `https://<ref>.supabase.co` URL in its deployed client config or environment, and match it against the connector's or Dashboard's selected project. Being the only project, or the only healthy one, the connector returns is not a match. If the ref is missing from the connector's list, use an already-authorized session for that exact project or report the access gap instead of querying another project. For count questions, read only the aggregate.
+
 ## Supabase Documentation
 
 Before implementing any Supabase feature, find the relevant documentation. Use these methods in priority order:
