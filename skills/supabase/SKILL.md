@@ -154,7 +154,7 @@ When you get an error on a Supabase-related request, for example an error code f
 1. Trace each client operation separately (signup, sign-in, OTP, refresh, recovery) and note whether it goes through your backend or straight to Supabase.
 2. Convert the reported local time to an explicit UTC interval.
 3. Query `auth_logs`, `auth_audit_logs`, and `edge_logs` for that interval in Logs Explorer or through the Management API logs endpoint. See the [log field reference](https://supabase.com/docs/guides/observability/log-field-reference.md) for source names and fields.
-4. Check HTTP status (especially `429`), Auth error code and message, request path, and client identifiers. Do not copy emails, phone numbers, or tokens into notes or reports.
+4. Check HTTP status (especially `429`), Auth error code and message, request path, and client identifiers such as `x-client-info` and `user-agent`. Do not copy emails, phone numbers, or tokens into notes or reports.
 5. Widen the interval until it shows adjacent successful traffic. An empty result proves nothing until you know the logs for that window were ingested.
 6. Reconcile these records with backend or reverse-proxy logs before attributing the failure to either side.
 
