@@ -122,6 +122,12 @@ Before implementing any Supabase feature, find the relevant documentation. Use t
 2. **Fetch docs pages as markdown** — any docs page can be fetched by appending `.md` to the URL path.
 3. **Web search** for Supabase-specific topics when you don't know which page to look at.
 
+## Writing and repairing PL/pgSQL functions
+
+Keep SQL expressions such as `COALESCE`, `CASE`, `NULLIF`, `GREATEST`, and `LEAST` unqualified even when locking down `search_path`. For example, write `COALESCE(flag, false)`. Continue to schema-qualify referenced tables and ordinary functions as required by the function's security settings. See [PostgreSQL conditional expressions](https://www.postgresql.org/docs/current/functions-conditional.html).
+
+Provide the complete [`CREATE OR REPLACE FUNCTION`](https://www.postgresql.org/docs/current/sql-createfunction.html) statement for a function repair. To exercise standalone PL/pgSQL logic, wrap control flow such as `IF` in a [`DO` block](https://www.postgresql.org/docs/current/sql-do.html). After a failed call, roll back any still-aborted transaction and check the affected state before retrying.
+
 ## Making and Committing Schema Changes
 
 First decide which schema workflow the project uses.
