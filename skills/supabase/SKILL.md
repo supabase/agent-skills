@@ -145,6 +145,12 @@ Do NOT use `apply_migration` to change a local database schema — it writes a m
 3. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
 4. **Verify** → `supabase migration list --local`
 
+## Verifying browser-invoked Edge Functions
+
+After deployment, repeat the original browser action in a test environment or with a designated test account and data. In the network trace, check the status of the `OPTIONS` preflight when present, then check the actual invocation, such as `POST`. Match each request to the [Edge Function invocation logs](https://supabase.com/docs/guides/functions/logging.md) by method and timestamp or its own request ID.
+
+If preflight succeeds and the invocation fails, inspect the invocation response in the client and the function's runtime logs. Report the CORS and invocation results separately. For flows that write to Auth and Postgres, verify the expected state in both before declaring the action fixed. Check for partial writes before retrying.
+
 ## Debugging
 
 When you get an error on a Supabase-related request, for example an error code from the Supabase REST API, Postgres database, or PostgREST, an empty result, getting blocked by RLS unexpectedly, or an error from a Supabase service like Auth, Realtime, Edge Functions, or Storage, you **must** fetch Supabase's [Monitoring and Debugging](https://supabase.com/docs/guides/monitoring-and-debugging.md) documentation before diagnosing or proposing a fix, rather than working from memory. The same docs also cover performance optimizations, such as slow queries and missing indexes.
