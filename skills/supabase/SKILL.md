@@ -149,6 +149,15 @@ Do NOT use `apply_migration` to change a local database schema — it writes a m
 
 When you get an error on a Supabase-related request, for example an error code from the Supabase REST API, Postgres database, or PostgREST, an empty result, getting blocked by RLS unexpectedly, or an error from a Supabase service like Auth, Realtime, Edge Functions, or Storage, you **must** fetch Supabase's [Monitoring and Debugging](https://supabase.com/docs/guides/monitoring-and-debugging.md) documentation before diagnosing or proposing a fix, rather than working from memory. The same docs also cover performance optimizations, such as slow queries and missing indexes.
 
+**Auth incidents need the hosted logs.** Application-server logs only show calls that went through your backend. Clients often call Supabase Auth directly for password sign-in, OTP verification, token refresh, and recovery, so those attempts appear only in the project's hosted logs. Before concluding that an Auth attempt did or did not happen, or that it hit a rate limit:
+
+1. Trace each client operation separately (signup, sign-in, OTP, refresh, recovery) and note whether it goes through your backend or straight to Supabase.
+2. Convert the reported local time to an explicit UTC interval.
+3. Query `auth_logs`, `auth_audit_logs`, and `edge_logs` for that interval in Logs Explorer or through the Management API logs endpoint. See the [log field reference](https://supabase.com/docs/guides/observability/log-field-reference.md) for source names and fields.
+4. Check HTTP status (especially `429`), Auth error code and message, request path, and client identifiers such as `x-client-info` and `user-agent`. Do not copy emails, phone numbers, or tokens into notes or reports.
+5. Widen the interval until it shows adjacent successful traffic. An empty result proves nothing until you know the logs for that window were ingested.
+6. Reconcile these records with backend or reverse-proxy logs before attributing the failure to either side.
+
 ## Reference Guides
 
 - **Skill Feedback** → [references/skill-feedback.md](references/skill-feedback.md)
