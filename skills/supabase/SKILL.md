@@ -122,6 +122,8 @@ Before implementing any Supabase feature, find the relevant documentation. Use t
 2. **Fetch docs pages as markdown** — any docs page can be fetched by appending `.md` to the URL path.
 3. **Web search** for Supabase-specific topics when you don't know which page to look at.
 
+**Hosted Dashboard settings can require more than a guide implies.** For example, the [Password-based Auth guide](https://supabase.com/docs/guides/auth/passwords.md#with-phone) says phone signup confirmation needs an SMS provider, but the hosted Phone provider form requires the selected SMS provider's credentials (for Twilio, Account SID, Auth Token, and Message Service SID) whenever the provider is enabled, even with phone confirmations turned off. The only exception is an enabled [Send SMS hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook.md), which replaces the built-in provider. [Test phone numbers](https://supabase.com/docs/guides/auth/testing-auth-flows.md#test-phone-sign-in-with-test-numbers) also need a configured SMS provider. Before telling a user to leave a setting blank, check what the form actually requires. Never suggest placeholder or invented credentials to get past validation. If the user has no SMS provider, say so and offer a sign-in method that doesn't need one, such as email and password.
+
 ## Making and Committing Schema Changes
 
 First decide which schema workflow the project uses.
