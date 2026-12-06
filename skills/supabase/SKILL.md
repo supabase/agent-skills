@@ -149,6 +149,17 @@ Do NOT use `apply_migration` to change a local database schema — it writes a m
 
 When you get an error on a Supabase-related request, for example an error code from the Supabase REST API, Postgres database, or PostgREST, an empty result, getting blocked by RLS unexpectedly, or an error from a Supabase service like Auth, Realtime, Edge Functions, or Storage, you **must** fetch Supabase's [Monitoring and Debugging](https://supabase.com/docs/guides/monitoring-and-debugging.md) documentation before diagnosing or proposing a fix, rather than working from memory. The same docs also cover performance optimizations, such as slow queries and missing indexes.
 
+**Verify browser-invoked Edge Functions from the browser's origin.** A successful deploy, database queries, and advisors don't prove a browser can call the function. If the CORS preflight fails, the browser blocks the request and the client sees only a generic network error. After deploying, record the caller's exact origin (scheme, host, and port) and send the preflight the browser will send:
+
+```bash
+curl -i -X OPTIONS "https://<ref>.supabase.co/functions/v1/<function-name>" \
+  -H "Origin: http://localhost:3000" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: authorization, apikey, content-type, x-client-info"
+```
+
+The response must succeed with an `Access-Control-Allow-Origin` that matches that origin (or `*`) and an `Access-Control-Allow-Headers` that covers every requested header. supabase-js also sends `x-retry-count` on automatic retries and trace headers when trace propagation is enabled. Import `corsHeaders` from `npm:@supabase/supabase-js@^2/cors` (v2.95.0+) or use `withSupabase` to keep the list in sync. See the [CORS guide](https://supabase.com/docs/guides/functions/cors.md). Then make one non-mutating call that reaches the function's auth or validation check. To allow a local or preview origin, add it in that function's own CORS code rather than widening an origin list shared with auth callbacks or payment flows.
+
 ## Reference Guides
 
 - **Skill Feedback** → [references/skill-feedback.md](references/skill-feedback.md)
