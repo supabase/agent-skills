@@ -56,4 +56,6 @@ where c.contype = 'f'
   );
 ```
 
-Reference: [Foreign Keys](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK)
+On Supabase, expect an advisor swap after adding foreign key indexes. A new index starts with zero scans, so the Performance Advisor can report it under `unused_index` right after it clears `unindexed_foreign_keys`, and the total finding count may not drop. Compare advisor findings by lint name, not by total. An `unused_index` finding right after creation does not show the foreign key index is unnecessary: it also serves joins and parent-row deletes or updates, which may be rare. Watch `pg_stat_user_indexes.idx_scan` over a representative workload period before considering removal.
+
+Reference: [Foreign Keys](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK), [Database Advisors](https://supabase.com/docs/guides/database/database-advisors.md)
