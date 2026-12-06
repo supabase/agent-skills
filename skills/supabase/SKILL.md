@@ -27,6 +27,8 @@ If an approach fails after 2-3 attempts, stop and reconsider. Try a different me
 
 When a user reports a SQL-created table is unexpectedly inaccessible, check their Data API settings and whether the roles have been granted access via explicit `GRANT` SQL. When granting public (`anon`/`authenticated`) access, always enable RLS too. See [Exposing a Table to the Data API](https://supabase.com/docs/guides/api/securing-your-api.md) for the full setup workflow.
 
+**Trace client requests before changing access rules.** For a client-reported failure, find the render condition for the exact UI message and reproduce the action with the network inspector open. For server-mediated requests, trace the downstream Supabase call from the server handler. If the expected request is absent, inspect the client or handler for early returns, state transitions, or effect cleanup. Once the call is emitted, inspect the response and use the [API gateway logs](https://supabase.com/docs/guides/observability/log-field-reference.md) to confirm whether Supabase received it. Investigate grants, RLS, or RPC behavior when the request evidence points there.
+
 **5. RLS in exposed schemas.**
 Enable RLS on every table in any exposed schema, which includes `public` by default. This is critical in Supabase because tables in exposed schemas can be reachable through the Data API when the `anon`/`authenticated` roles have access (see [Exposing a Table to the Data API](https://supabase.com/docs/guides/api/securing-your-api.md)). For private schemas, prefer RLS as defense in depth. After enabling RLS, create policies that match the actual access model rather than defaulting every table to the same `auth.uid()` pattern.
 
