@@ -10,10 +10,10 @@ metadata:
 
 ## Core Principles
 
-**1. Supabase changes frequently — verify against changelog and current docs before implementing.**
+**1. Verify against current Supabase docs before implementing.**
 Do not rely on training data for Supabase features. Function signatures, config.toml settings, and API conventions change between versions.
 
-First, fetch `https://supabase.com/changelog.md` (a lightweight summary index — not a heavy pull), scan for `breaking-change` tags relevant to your task, and follow the linked page for any that apply. Then look up the relevant topic using the documentation access methods below.
+Use the documentation access methods below to find the relevant documentation. For upgrades or tasks that depend on recently changed behavior, search the [Supabase changelog](https://supabase.com/changelog) for the affected product, SDK, or feature. Look for entries marked `Breaking Change` and open only the entries that apply to your task. If you use the [Markdown index](https://supabase.com/changelog.md), filter it by those terms before loading results into context.
 
 **2. Verify your work.**
 After implementing any fix, run a test query to confirm the change works. A fix without verification is incomplete.
