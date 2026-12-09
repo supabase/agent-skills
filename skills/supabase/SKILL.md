@@ -21,6 +21,8 @@ After implementing any fix, run a test query to confirm the change works. A fix 
 **3. Recover from errors, don't loop.**
 If an approach fails after 2-3 attempts, stop and reconsider. Try a different method, check documentation, inspect the error more carefully, and review relevant logs when available. Supabase issues are not always solved by retrying the same command, and the answer is not always in the logs, but logs are often worth checking before proceeding.
 
+- **Dashboard navigation & branch logs:** After a failed dashboard navigation attempt, do not keep guessing at clickable UI elements from small screenshots. Prefer connected read-only Supabase MCP tools (e.g., listing branches and inspecting migration history) or CLI commands to check branch status. When troubleshooting branch deployment/migration failures, note that "View Logs" timestamps or the branch list's workflow-run picker differ from the normal project Logs Explorer, and branch deployment workflow logs may not be exposed through standard project log queries.
+
 **4. Exposing tables to the Data API:** Depending on the user's [Data API settings](https://supabase.com/dashboard/project/<ref>/integrations/data_api/settings), newly created tables may not be automatically exposed via the Data (REST) API. If this is the case, `anon` and `authenticated` roles will need to be explicitly granted access.
 
 > Note that this is separate from RLS, which controls which _rows_ are visible once a table is accessible, not whether the table is accessible at all.
