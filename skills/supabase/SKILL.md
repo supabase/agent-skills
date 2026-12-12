@@ -145,6 +145,12 @@ Do NOT use `apply_migration` to change a local database schema — it writes a m
 3. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
 4. **Verify** → `supabase migration list --local`
 
+### Replacing an existing view
+
+- Inspect the current definition and ordered output columns before editing. [`CREATE OR REPLACE VIEW`](https://www.postgresql.org/docs/current/sql-createview.html) requires the existing column names, order, and data types to stay the same. Append new columns at the end.
+- Do not drop and recreate a view just to get around this restriction. If a breaking change is intentional, plan for dependent objects and restore the required grants and security settings.
+- Test the replacement in a transaction on a local database. Verify the final column list and query as the roles that use the view to confirm grants and RLS behavior are preserved.
+
 ## Debugging
 
 When you get an error on a Supabase-related request, for example an error code from the Supabase REST API, Postgres database, or PostgREST, an empty result, getting blocked by RLS unexpectedly, or an error from a Supabase service like Auth, Realtime, Edge Functions, or Storage, you **must** fetch Supabase's [Monitoring and Debugging](https://supabase.com/docs/guides/monitoring-and-debugging.md) documentation before diagnosing or proposing a fix, rather than working from memory. The same docs also cover performance optimizations, such as slow queries and missing indexes.
