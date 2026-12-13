@@ -57,6 +57,7 @@ When working on any Supabase task that touches auth, RLS, views, storage, or use
     to authenticated
     using ( (select auth.uid()) = user_id );
     ```
+  - **Link user-owned rows by foreign key, never by mutable text.** Reference `auth.users(id)` (or a parent table's primary key) with a foreign key, and match on that ID in RLS. Never relate or authorize rows by `email`, `name`, or other mutable text columns: values change, collide, and break silently.
   - **UPDATE policies require both `USING` and `WITH CHECK`.** Without `WITH CHECK`, a user can reassign a row's `user_id` to another user:
     ```sql
     create policy "example" on table_name for update
