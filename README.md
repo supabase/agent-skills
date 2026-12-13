@@ -26,6 +26,7 @@ npx skills add supabase/agent-skills
 ```bash
 npx skills add supabase/agent-skills --skill supabase
 npx skills add supabase/agent-skills --skill supabase-postgres-best-practices
+npx skills add supabase/agent-skills --skill supabase-vue
 ```
 
 ### Claude Code Plugin
@@ -39,6 +40,7 @@ claude plugin marketplace add supabase/agent-skills
 # 2. Install the plugin that you want 
 claude plugin install supabase@supabase-agent-skills
 claude plugin install postgres-best-practices@supabase-agent-skills
+claude plugin install supabase-vue@supabase-agent-skills
 ```
 
 ## Available Skills
@@ -87,6 +89,23 @@ across 8 categories, prioritized by impact.
 - Data Access Patterns (Medium)
 - Monitoring & Diagnostics (Low-Medium)
 - Advanced Features (Low)
+
+</details>
+
+<details>
+<summary><strong>supabase-vue</strong></summary>
+
+Vue-specific traps when a Vue 3 app reads and writes Supabase data. Use it
+together with the `supabase` skill.
+
+**Use when:**
+
+- Working in a Vue 3 / Vite / Vue Router project that uses supabase-js
+- Saving data from inputs (checkboxes, text fields) and handling failed saves
+- Loading data that depends on the route, search text or session, including
+  "load more" paging next to Realtime updates
+- Using `<KeepAlive>`, composables with module-level state, or Auth guards in
+  Vue Router
 
 </details>
 
