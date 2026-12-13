@@ -22,6 +22,13 @@
 			"source": "./",
 			"strict": false,
 			"skills": ["./skills/supabase-postgres-best-practices"]
+		},
+		{
+			"name": "supabase-vue",
+			"description": "Use in addition to the supabase plugin for ANY task in a Vue project that uses Supabase. Covers Vue-specific bugs: inputs left showing a failed save, async results applied after the route, search or session changed, and watchers in pages cached by KeepAlive. Triggers: Vue 3, Vite, Vue Router, Composition API, composables, supabase-js in .vue components, Realtime in Vue, Auth guards in Vue Router.",
+			"source": "./",
+			"strict": false,
+			"skills": ["./skills/supabase-vue"]
 		}
 	]
 }
