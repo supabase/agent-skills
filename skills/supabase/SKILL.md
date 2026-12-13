@@ -8,6 +8,15 @@ metadata:
 
 # Supabase
 
+## Before you finish: changes that need a migration
+
+Code changes alone do not make these work. If the task did any of the following, write the migration in `supabase/migrations/` before you finish, even when the user did not mention the database:
+
+- **Added a Realtime `postgres_changes` subscription** → `alter publication supabase_realtime add table <schema>.<table>;` for every table subscribed to. Without it the channel subscribes but never receives events (see principle 7).
+- **Added sign-in or restricted who may see data** → replace policies and grants that still allow `anon` with policies `to authenticated` (plus ownership or membership predicates where rows belong to someone), and revoke what `anon` no longer needs.
+
+Then check the migration against the code: every table the code subscribes to is published, and no policy still lets signed-out visitors do what the app now forbids.
+
 ## Core Principles
 
 **1. Supabase changes frequently — verify against changelog and current docs before implementing.**
@@ -74,6 +83,16 @@ When working on any Supabase task that touches auth, RLS, views, storage, or use
   - **Always pin package versions and commit lockfiles** when installing Supabase packages (`supabase-js`, `@supabase/ssr`, `supabase-py`, etc.). See the [npm security guide](https://supabase.com/docs/guides/security/npm-security.md) for the full checklist.
 
 For any security concern not covered above, fetch the Supabase product security index: `https://supabase.com/docs/guides/security/product-security.md`
+
+**7. Realtime Postgres Changes need the table in the `supabase_realtime` publication.**
+Subscribing with `.on('postgres_changes', …)` does nothing for a table that is not in the publication: the channel reports `SUBSCRIBED`, but no events ever arrive, and nothing errors. Whenever you add a `postgres_changes` subscription, also add a migration (or a declarative schema change) that publishes the table, and keep RLS policies that let the subscribing role select the rows:
+```sql
+alter publication supabase_realtime add table public.messages;
+```
+See [Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes.md).
+
+**8. In TypeScript projects, type the client from the database schema.**
+Generate types (`supabase gen types typescript --local > src/database.types.ts`, or `--project-id <ref>` for a hosted project) and create the client as `createClient<Database>(url, key)`, so a wrong table or column name fails type-checking instead of failing at runtime. Do this by default, even when nobody asked for it. If no database is reachable to generate from, write `database.types.ts` by hand in the generated shape (`Database['public']['Tables'][name]['Row' | 'Insert' | 'Update']`) from the migrations, and note that it should be regenerated. Derive row types from it (`Tables<'messages'>`) instead of hand-written interfaces. See [Generating TypeScript types](https://supabase.com/docs/guides/api/rest/generating-types.md).
 
 ## Supabase CLI
 
