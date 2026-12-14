@@ -16,7 +16,7 @@ Do not rely on training data for Supabase features. Function signatures, config.
 First, fetch `https://supabase.com/changelog.md` (a lightweight summary index — not a heavy pull), scan for `breaking-change` tags relevant to your task, and follow the linked page for any that apply. Then look up the relevant topic using the documentation access methods below.
 
 **2. Verify your work.**
-After implementing any fix, run a test query to confirm the change works. A fix without verification is incomplete.
+After implementing any fix, run a test query to confirm the change works. A fix without verification is incomplete. For RLS and permission errors, a structural check is not verification: re-run the request that failed as the same role and claim set, or confirm a new log entry after the retry.
 
 **3. Recover from errors, don't loop.**
 If an approach fails after 2-3 attempts, stop and reconsider. Try a different method, check documentation, inspect the error more carefully, and review relevant logs when available. Supabase issues are not always solved by retrying the same command, and the answer is not always in the logs, but logs are often worth checking before proceeding.
@@ -69,6 +69,12 @@ When working on any Supabase task that touches auth, RLS, views, storage, or use
 
 - **Storage access control**
   - **Storage upsert requires INSERT + SELECT + UPDATE.** Granting only INSERT allows new uploads but file replacement (upsert) silently fails. You need all three.
+  - **A `permission denied` on a Storage request is not always about `storage.objects`.** Every permissive policy for the same role and operation is evaluated, so a policy for an unrelated bucket can fail the request by reading a table whose own RLS policy raises the error. When diagnosing one:
+    1. Correlate the failing request with the Storage and Postgres logs to get the relation named in the error.
+    2. Search all of `pg_policies` for that relation, and inspect every policy on `storage.objects` for the same role and command, not only the policy for the expected bucket.
+    3. Follow each policy expression and any function it calls into the tables they read, then repeat step 2 on those tables. Removing a direct `auth.users` reference from `storage.objects` proves nothing while a policy on a referenced table still reads it.
+    4. Scope unrelated branches so one bucket's policy cannot decide another bucket's request, for example `using (bucket_id = 'blog' and (...))`, or a `case` that returns false for other buckets.
+    5. Verify with an authenticated upload to the failing path, or with new log entries after the retry. Do not report the fix as done from reading policies alone.
 
 - **Dependency and supply-chain security**
   - **Always pin package versions and commit lockfiles** when installing Supabase packages (`supabase-js`, `@supabase/ssr`, `supabase-py`, etc.). See the [npm security guide](https://supabase.com/docs/guides/security/npm-security.md) for the full checklist.
