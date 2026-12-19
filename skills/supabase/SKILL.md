@@ -142,8 +142,10 @@ Do NOT use `apply_migration` to change a local database schema — it writes a m
 
 1. **Run advisors** → `supabase db advisors` (CLI v2.81.3+) or MCP `get_advisors`. Fix any issues.
 2. **Review the Security Checklist above** if your changes involve views, functions, triggers, or storage.
-3. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
-4. **Verify** → `supabase migration list --local`
+3. **Generate the migration** → `supabase db pull <descriptive-name> --yes` (CLI v3+), or `supabase db pull <descriptive-name> --local --yes` on CLI v2
+4. **Verify** → `supabase migration list` (CLI v3+), or `supabase migration list --local` on CLI v2
+
+CLI v3+ targets the local database by default and deprecates `--local`. CLI v2 targets the linked project by default, so keep `--local` there.
 
 ## Debugging
 
