@@ -128,7 +128,7 @@ First decide which schema workflow the project uses.
 
 ### Option A: Declarative schemas
 
-Use this when `supabase/schemas/` exists or `config.toml` sets `schema_paths`. Edit the desired schema state in those files, then generate and review the migration. Do not start by hand-writing a migration. See the [Declarative database schemas guide](https://supabase.com/docs/guides/local-development/declarative-database-schemas).
+Use this when `supabase/schemas/` exists or `config.toml` sets `schema_paths`. Edit the desired schema state in those files, then generate and review the migration. Do not start by hand-writing a migration. See the [Declarative database schemas guide](https://supabase.com/docs/guides/local-development/declarative-database-schemas). After applying the migration locally, verify effective privileges (see below).
 
 ### Option B: Imperative migrations
 
@@ -138,12 +138,37 @@ Use this when the project does not use declarative schemas.
 
 Do NOT use `apply_migration` to change a local database schema — it writes a migration history entry on every call, which means you can't iterate, and `supabase db diff` / `supabase db pull` will produce empty or conflicting diffs. If you use it, you'll be stuck with whatever SQL you passed on the first try.
 
-**When ready to commit** your changes to a migration file:
+**When ready to commit** your changes to a migration file, verify effective privileges (see below), then:
 
 1. **Run advisors** → `supabase db advisors` (CLI v2.81.3+) or MCP `get_advisors`. Fix any issues.
 2. **Review the Security Checklist above** if your changes involve views, functions, triggers, or storage.
 3. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
 4. **Verify** → `supabase migration list --local`
+
+### Verify effective privileges
+
+Do this for each Data API role, with either option. Policies don't grant access: without the grant, a table with correct RLS policies still fails with `42501: permission denied for table`. For each table the app reads or writes, check the grants, then run the app's own operation as that role and roll it back. Run the two blocks separately, with MCP `execute_sql` or `psql` (`supabase db query` rejects multi-statement SQL):
+
+```sql
+select has_table_privilege('authenticated', 'public.orders', 'SELECT') as can_select,
+       has_table_privilege('authenticated', 'public.orders', 'INSERT') as can_insert;
+-- Column-level grant: has_column_privilege('authenticated', 'public.orders', 'status', 'UPDATE')
+-- Serial id (not identity): has_sequence_privilege('authenticated', 'public.orders_id_seq', 'USAGE')
+```
+
+```sql
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "<existing-user-id>", "role": "authenticated"}';
+insert into public.orders (user_id, status) values ('<existing-user-id>', 'pending');
+rollback;
+```
+
+- **Read the `42501` message.** `permission denied` means a missing grant on the table or sequence it names. `new row violates row-level security policy` means a policy rejected the write.
+- **UPDATE and DELETE:** add `returning *` and confirm the row comes back. RLS can filter it out without an error.
+- **INSERT:** add `returning *` only if the app reads the row back (`.insert().select()`). That also needs a SELECT grant and policy.
+- Use the ID of a real `auth.users` row, or a foreign key to it rejects the insert.
+- Repeat as `anon` for tables that signed-out users reach.
 
 ## Debugging
 
