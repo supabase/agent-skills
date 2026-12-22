@@ -57,7 +57,7 @@ When working on any Supabase task that touches auth, RLS, views, storage, or use
     to authenticated
     using ( (select auth.uid()) = user_id );
     ```
-  - **Write both `USING` and `WITH CHECK` on UPDATE policies.** If `WITH CHECK` is omitted, Postgres also applies the `USING` expression to the new row, so an ownership check in `USING` already stops a user from reassigning `user_id`. Don't report a missing `WITH CHECK` as a vulnerability on its own. Reassignment is possible when `WITH CHECK` is looser than `USING` (for example, `with check (true)`), or when another permissive UPDATE policy accepts the change, because permissive policies are combined with `OR`. Being explicit keeps a later change to `USING` from silently changing which writes are allowed:
+  - **Write both `USING` and `WITH CHECK` on UPDATE policies.** If `WITH CHECK` is omitted, Postgres applies `USING` to the new row too, so don't report a missing `WITH CHECK` as a vulnerability when `USING` already checks ownership. Look instead for policies that let a user reassign `user_id`: the check applied to the new row doesn't test ownership (`with check (true)`, or `using (true)` or a tenant-only `using` with no `WITH CHECK`), or another permissive UPDATE or ALL policy accepts the new row. An explicit `WITH CHECK` also keeps a later change to `USING` from silently widening writes:
     ```sql
     create policy "example" on table_name for update
     to authenticated
