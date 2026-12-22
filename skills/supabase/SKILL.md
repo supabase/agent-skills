@@ -128,7 +128,7 @@ First decide which schema workflow the project uses.
 
 ### Option A: Declarative schemas
 
-Use this when `supabase/schemas/` exists or `config.toml` sets `schema_paths`. Edit the desired schema state in those files, then generate and review the migration. Do not start by hand-writing a migration. See the [Declarative database schemas guide](https://supabase.com/docs/guides/local-development/declarative-database-schemas).
+Use this when `supabase/schemas/` exists or `config.toml` sets `schema_paths`. Edit the desired schema state in those files, then generate and review the migration. Do not start by hand-writing a migration. See the [Declarative database schemas guide](https://supabase.com/docs/guides/local-development/declarative-database-schemas). After applying the migration locally, verify effective privileges (see below).
 
 ### Option B: Imperative migrations
 
@@ -138,24 +138,37 @@ Use this when the project does not use declarative schemas.
 
 Do NOT use `apply_migration` to change a local database schema — it writes a migration history entry on every call, which means you can't iterate, and `supabase db diff` / `supabase db pull` will produce empty or conflicting diffs. If you use it, you'll be stuck with whatever SQL you passed on the first try.
 
-**When ready to commit** your changes to a migration file:
+**When ready to commit** your changes to a migration file, verify effective privileges (see below), then:
 
 1. **Run advisors** → `supabase db advisors` (CLI v2.81.3+) or MCP `get_advisors`. Fix any issues.
 2. **Review the Security Checklist above** if your changes involve views, functions, triggers, or storage.
-3. **Verify effective privileges for each Data API role.** Policies don't grant table access: a table can have correct RLS policies and still reject an `authenticated` INSERT or UPDATE with `42501: permission denied for table`. For every table the app reads or writes, check the grants, then run the app's operation as that role in a transaction you roll back. Run the smoke test with MCP `execute_sql` or `psql`, because `supabase db query` accepts only one statement per call. Use the ID of an existing `auth.users` row, or a foreign key to `auth.users` will reject the insert. For UPDATE and DELETE, add `returning` and confirm the changed row itself comes back: RLS can filter out the row without raising an error, and `execute_sql` may then show the `set_config` row instead. If the app reads an inserted row back (`.insert().select()`), add `returning *` to the INSERT too: without a SELECT policy it fails with `new row violates row-level security policy`, even when the INSERT policy is correct.
-   ```sql
-   select has_table_privilege('authenticated', 'public.orders', 'INSERT'),
-          has_table_privilege('authenticated', 'public.orders', 'UPDATE');
-   -- Column-level grants: has_column_privilege('authenticated', 'public.orders', 'status', 'UPDATE')
+3. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
+4. **Verify** → `supabase migration list --local`
 
-   begin;
-   set local role authenticated;
-   select set_config('request.jwt.claims', '{"sub": "<existing-user-id>", "role": "authenticated"}', true);
-   insert into public.orders (user_id, status) values ('<existing-user-id>', 'pending');
-   rollback;
-   ```
-4. **Generate the migration** → `supabase db pull <descriptive-name> --local --yes`
-5. **Verify** → `supabase migration list --local`
+### Verify effective privileges
+
+Do this for each Data API role, with either option. Policies don't grant access: without the grant, a table with correct RLS policies still fails with `42501: permission denied for table`. For each table the app reads or writes, check the grants, then run the app's own operation as that role and roll it back. Run the two blocks separately, with MCP `execute_sql` or `psql` (`supabase db query` rejects multi-statement SQL):
+
+```sql
+select has_table_privilege('authenticated', 'public.orders', 'SELECT') as can_select,
+       has_table_privilege('authenticated', 'public.orders', 'INSERT') as can_insert;
+-- Column-level grant: has_column_privilege('authenticated', 'public.orders', 'status', 'UPDATE')
+-- Serial id (not identity): has_sequence_privilege('authenticated', 'public.orders_id_seq', 'USAGE')
+```
+
+```sql
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "<existing-user-id>", "role": "authenticated"}';
+insert into public.orders (user_id, status) values ('<existing-user-id>', 'pending');
+rollback;
+```
+
+- **Read the `42501` message.** `permission denied` means a missing grant on the table or sequence it names. `new row violates row-level security policy` means a policy rejected the write.
+- **UPDATE and DELETE:** add `returning *` and confirm the row comes back. RLS can filter it out without an error.
+- **INSERT:** add `returning *` only if the app reads the row back (`.insert().select()`). That also needs a SELECT grant and policy.
+- Use the ID of a real `auth.users` row, or a foreign key to it rejects the insert.
+- Repeat as `anon` for tables that signed-out users reach.
 
 ## Debugging
 
