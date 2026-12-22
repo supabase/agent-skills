@@ -44,6 +44,7 @@ When working on any Supabase task that touches auth, RLS, views, storage, or use
 
 - **RLS, views, and privileged database code**
   - **Views bypass RLS by default.** In Postgres 15 and above, use `CREATE VIEW ... WITH (security_invoker = true)`. In older versions of Postgres, protect your views by revoking access from the `anon` and `authenticated` roles, or by putting them in an unexposed schema.
+  - **`security_invoker` views and policy subqueries need grants on the tables they read.** The calling role needs `SELECT` on every table that the view or the policy's subquery reads. Revoking it makes them fail with `42501: permission denied for table`, even though `has_table_privilege` on the view still returns `true`. Before revoking a grant, find the views, policies, and `SECURITY INVOKER` functions that read the table, then test those reads as the affected role.
   - **UPDATE requires a SELECT policy.** In Postgres RLS, an UPDATE needs to first SELECT the row. Without a SELECT policy, updates silently return 0 rows — no error, just no change.
   - **`auth.role()` is deprecated — use the `TO` clause instead.** Supabase has deprecated `auth.role()` in favour of specifying the target role directly on the policy with `TO authenticated` or `TO anon`. Beyond deprecation, `auth.role() = 'authenticated'` breaks silently when anonymous sign-ins are enabled, because anonymous users carry the `authenticated` Postgres role and pass the check regardless of whether the user is genuinely signed in.
     ```sql
