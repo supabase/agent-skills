@@ -88,6 +88,7 @@ supabase <group> <command> --help  # Flags for a specific command
 **Supabase CLI Known gotchas:**
 
 - `supabase db query` requires **CLI v2.79.0+** → use MCP `execute_sql` or `psql` as fallback
+- `supabase db query` runs **one SQL statement per call**. A multi-statement script, including one wrapped in `begin; ... rollback;`, fails with `cannot insert multiple commands into a prepared statement`, both inline and with `--file`. Run it with MCP `execute_sql` or `psql` instead. For a single multi-line statement, use `--file <path>`: inline SQL that starts with a `--` comment is parsed as a CLI flag.
 - `supabase db advisors` requires **CLI v2.81.3+** → use MCP `get_advisors` as fallback
 - The browser flow of `supabase login` creates a classic token with full account access. In CI, set `SUPABASE_ACCESS_TOKEN` to a scoped personal access token instead. It takes precedence over any saved login. Commands that connect with the database password (`--password` or `SUPABASE_DB_PASSWORD`, for example `supabase db push`) aren't limited by the token's permissions.
 - In imperative migration projects, create new hand-authored migration files with `supabase migration new <name>` first. Never invent a migration filename or rely on memory for the expected format. Declarative schema projects generate migrations from `supabase/schemas/`; see "Making and Committing Schema Changes" below.
