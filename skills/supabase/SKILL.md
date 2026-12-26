@@ -134,6 +134,39 @@ Use this when `supabase/schemas/` exists or `config.toml` sets `schema_paths`. E
 
 Use this when the project does not use declarative schemas.
 
+**Check optional relations before creating dependent objects.** In projects where
+optional integrations or feature-specific tables are not installed everywhere,
+check that each relation exists before creating its triggers, constraints, or
+other dependent objects. `to_regclass('schema.table')` returns `NULL` when the
+relation is absent, so it can be used to guard the DDL. Put DDL that depends on
+an optional relation in dynamic SQL so it is only parsed and executed when the
+relation exists:
+
+```sql
+DO $
+BEGIN
+  IF to_regclass('public.job_assignments') IS NOT NULL THEN
+    EXECUTE $ddl$
+      DROP TRIGGER IF EXISTS job_assignments_audit
+      ON public.job_assignments
+    $ddl$;
+
+    EXECUTE $ddl$
+      CREATE TRIGGER job_assignments_audit
+      AFTER INSERT OR UPDATE OR DELETE ON public.job_assignments
+      FOR EACH ROW EXECUTE FUNCTION public.audit_row_changes()
+    $ddl$;
+  END IF;
+END
+$;
+```
+
+This example assumes `public.audit_row_changes()` already exists. Check other
+dependencies separately; a relation-existence check does not prove that its
+columns, referenced functions, or required privileges are present. If the
+relation is required rather than optional, fail clearly instead of silently
+skipping the migration step.
+
 **To make schema changes, use `execute_sql` (MCP) or `supabase db query` (CLI).** These run SQL directly on the database without creating migration history entries, so you can iterate freely and generate a clean migration when ready.
 
 Do NOT use `apply_migration` to change a local database schema — it writes a migration history entry on every call, which means you can't iterate, and `supabase db diff` / `supabase db pull` will produce empty or conflicting diffs. If you use it, you'll be stuck with whatever SQL you passed on the first try.
