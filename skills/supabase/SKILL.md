@@ -18,6 +18,8 @@ First, fetch `https://supabase.com/changelog.md` (a lightweight summary index â€
 **2. Verify your work.**
 After implementing any fix, run a test query to confirm the change works. A fix without verification is incomplete.
 
+For attribution investigations, verify what each metric counts and identify the source key that links each outcome to its origin. Inspect representative source records before aggregating. Report records with verified source links separately from heuristic matches (such as same-entity or nearest-time matches) and records whose origin is unknown. Correlation alone does not prove attribution; when no reliable link is available, state that the exact origin cannot be recovered from the available data.
+
 **3. Recover from errors, don't loop.**
 If an approach fails after 2-3 attempts, stop and reconsider. Try a different method, check documentation, inspect the error more carefully, and review relevant logs when available. Supabase issues are not always solved by retrying the same command, and the answer is not always in the logs, but logs are often worth checking before proceeding.
 
