@@ -94,6 +94,12 @@ supabase <group> <command> --help  # Flags for a specific command
 
 **Version check and upgrade:** Run `supabase --version` to check. For CLI changelogs and version-specific features, consult the [CLI documentation](https://supabase.com/docs/reference/cli/introduction) or [GitHub releases](https://github.com/supabase/cli/releases).
 
+**Repairing migration history:** Determine whether the user has a local CLI project, an MCP connection, or only dashboard access. Confirm the target project and independently verify that the exact migration has already been applied. Before repair, record affected row counts and check schema invariants and RLS/security behavior for comparison afterward.
+
+For a hosted project, use the supported CLI flow after user authorization: ensure the original versioned migration file is in `supabase/migrations`, link the intended project, and inspect remote migration history. If no local workflow exists, explain CLI installation and project setup and help the user obtain the exact migration file from its source. Consult `supabase migration repair --help` for the installed version and explicitly select its remote target. In CLI v3, use `supabase migration list --remote` and `supabase migration repair <version> --status applied --remote`; without `--remote`, v3 defaults to the local database. Afterward, verify remote migration history, schema invariants, RLS/security behavior, and unchanged affected row counts.
+
+MCP `apply_migration` applies SQL and creates a migration history entry; it is not a repair operation. Do not rerun the migration or directly edit migration history as a substitute for a verified repair procedure.
+
 ## Supabase MCP Server
 
 For setup instructions, server URL, and configuration, see the [MCP setup guide](https://supabase.com/docs/guides/getting-started/mcp).
